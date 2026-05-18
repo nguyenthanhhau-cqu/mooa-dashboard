@@ -1,26 +1,189 @@
 @import "tailwindcss";
 
+/* ----------  mooa.petelier — brand tokens  ---------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Warm cream / beige base */
+  --cream-50:  #fbf7f1;
+  --cream-100: #f6efe4;
+  --cream-200: #efe4d2;
+  --cream-300: #e6d4ba;
+  --cream-400: #d6bf9d;
+
+  /* Brown accents */
+  --bark-300: #b4937a;
+  --bark-500: #7a5a47;
+  --bark-700: #4c3427;     /* primary brand brown */
+  --bark-800: #36241b;
+  --bark-900: #221610;
+
+  /* Surfaces */
+  --surface:        #fbf7f1;
+  --surface-soft:   #f3eadb;
+  --surface-glass:  rgba(255, 252, 245, 0.55);
+  --surface-glass-strong: rgba(255, 252, 245, 0.75);
+  --border-glass:   rgba(76, 52, 39, 0.10);
+  --border-glass-strong: rgba(76, 52, 39, 0.16);
+
+  /* Text */
+  --ink:        #2a1d15;
+  --ink-soft:   #6b5648;
+  --ink-mute:   #9b8472;
+
+  /* Status */
+  --status-success: #7c9a6a;
+  --status-warning: #d49a4c;
+  --status-danger:  #c66a55;
+  --status-info:    #7b8eb0;
+
+  --radius-card: 28px;
+  --radius-lg:   36px;
+
+  --shadow-soft:  0 1px 2px rgba(76,52,39,0.04), 0 12px 30px -12px rgba(76,52,39,0.10);
+  --shadow-glow:  0 30px 60px -30px rgba(76,52,39,0.30);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--surface);
+  --color-foreground: var(--ink);
+
+  --color-cream-50:  var(--cream-50);
+  --color-cream-100: var(--cream-100);
+  --color-cream-200: var(--cream-200);
+  --color-cream-300: var(--cream-300);
+  --color-cream-400: var(--cream-400);
+
+  --color-bark-300: var(--bark-300);
+  --color-bark-500: var(--bark-500);
+  --color-bark-700: var(--bark-700);
+  --color-bark-800: var(--bark-800);
+  --color-bark-900: var(--bark-900);
+
+  --color-ink:      var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-mute: var(--ink-mute);
+
+  --color-status-success: var(--status-success);
+  --color-status-warning: var(--status-warning);
+  --color-status-danger:  var(--status-danger);
+  --color-status-info:    var(--status-info);
+
+  --font-sans:    var(--font-inter);
+  --font-display: var(--font-fraunces);
+  --font-bubble:  var(--font-modak);
+
+  --radius-card: 28px;
+  --radius-pill: 999px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ----------  base  ---------- */
+html, body {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  letter-spacing: -0.011em;
+  background: var(--surface);
+  background-image:
+    radial-gradient(900px 600px at 12% -10%, #f1dec1 0%, transparent 60%),
+    radial-gradient(800px 600px at 110% 0%,  #ead6b8 0%, transparent 55%),
+    radial-gradient(700px 500px at 50% 110%, #f0dcc1 0%, transparent 60%),
+    linear-gradient(180deg, #fbf6ec 0%, #f4e9d6 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* nicer scrollbar */
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background: rgba(76,52,39,0.18);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover { background: rgba(76,52,39,0.32); background-clip: padding-box; border: 2px solid transparent; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* selection */
+::selection { background: rgba(76,52,39,0.18); color: var(--bark-900); }
+
+/* ----------  utilities  ---------- */
+@layer utilities {
+  .font-display { font-family: var(--font-fraunces), "Times New Roman", serif; letter-spacing: -0.02em; }
+  .font-bubble  { font-family: var(--font-modak), "Modak", system-ui, sans-serif; letter-spacing: 0; }
+
+  /* checkered transparent background for tag designer */
+  .bg-checker {
+    background-image:
+      linear-gradient(45deg, rgba(76,52,39,0.07) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(76,52,39,0.07) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(76,52,39,0.07) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(76,52,39,0.07) 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+  }
+
+  .glass {
+    background: var(--surface-glass);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid var(--border-glass);
+    box-shadow: var(--shadow-soft);
+  }
+  .glass-strong {
+    background: var(--surface-glass-strong);
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    border: 1px solid var(--border-glass-strong);
+    box-shadow: var(--shadow-soft);
+  }
+  .glass-card {
+    background: linear-gradient(180deg, rgba(255,252,245,0.78) 0%, rgba(255,250,240,0.55) 100%);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid rgba(76,52,39,0.08);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.6) inset,
+      0 1px 2px rgba(76,52,39,0.04),
+      0 18px 40px -18px rgba(76,52,39,0.18);
+    border-radius: var(--radius-card);
+  }
+  .glass-inset {
+    background: linear-gradient(180deg, rgba(255,252,245,0.50) 0%, rgba(247,236,219,0.50) 100%);
+    border: 1px solid rgba(76,52,39,0.08);
+    border-radius: 20px;
+  }
+
+  .ring-soft {
+    box-shadow:
+      0 0 0 1px rgba(76,52,39,0.06),
+      0 8px 30px -10px rgba(76,52,39,0.20);
+  }
+
+  .text-balance { text-wrap: balance; }
+
+  /* gradient text */
+  .text-gradient-bark {
+    background: linear-gradient(135deg, #4c3427 0%, #8a6549 60%, #4c3427 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* shimmering chart line */
+  @keyframes drift {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+  .animate-drift { background-size: 200% 100%; animation: drift 8s linear infinite; }
+
+  /* subtle floating animation */
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+  }
+  .animate-floaty { animation: floaty 5s ease-in-out infinite; }
 }
