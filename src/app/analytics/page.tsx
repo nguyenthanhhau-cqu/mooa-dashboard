@@ -8,13 +8,12 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import { AreaChart } from "@/components/charts/AreaChart";
 import { BarChart } from "@/components/charts/BarChart";
 import { DonutChart } from "@/components/charts/DonutChart";
-import { channelMix, monthlyRevenue, ordersTrend, inventory } from "@/lib/mock";
+import { channelMix, monthlyRevenue, ordersTrend, CHARM_USAGE_STATS } from "@/lib/mock";
 import { formatVND } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 export default function AnalyticsPage() {
-  const topCharms = [...inventory]
-    .filter((i) => i.type === "Charm")
+  const topCharms = [...CHARM_USAGE_STATS]
     .sort((a, b) => b.used30d - a.used30d)
     .slice(0, 5);
   const maxUsed = topCharms[0]?.used30d || 1;

@@ -11,7 +11,7 @@
 
 import type { ChannelId } from "@/components/ui/ChannelTag";
 import type { OrderStatus } from "@/components/ui/StatusTag";
-import { COMBO_PRODUCTS } from "@/lib/mock";
+import { CLOTHING_SIZES, COMBO_PRODUCTS, SIZES } from "@/lib/mock";
 
 export type ExtractedItem = {
   product: "pet tag" | "collar" | "áo" | "khác";
@@ -68,8 +68,31 @@ export const EMPTY_EXTRACTION: ExtractionResult = {
   other_orders: [],
 };
 
+function variantFromItemSize(
+  product: ExtractedItem["product"],
+  size: ExtractedItem["size"]
+): string {
+  if (product === "áo") {
+    if (
+      size &&
+      (CLOTHING_SIZES as readonly string[]).includes(size)
+    ) {
+      return `(${size})`;
+    }
+    return "(M)";
+  }
+  if (product === "collar") {
+    if (size && (SIZES as readonly string[]).includes(size)) {
+      return `(${size})`;
+    }
+    return "(M)";
+  }
+  const fallback = size ?? "M";
+  return `(${fallback})`;
+}
+
 function mapExtractedLineToOtherOrder(it: ExtractedItem): OtherOrderLine {
-  const variant = it.size ? `(${it.size})` : "(M)";
+  const variant = variantFromItemSize(it.product, it.size);
   if (it.product === "áo") {
     const p = COMBO_PRODUCTS.find((c) => c.sku === "AO-CB")!;
     return { sku: p.sku, name: p.name, variant, price: p.price };

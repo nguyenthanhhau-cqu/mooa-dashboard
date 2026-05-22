@@ -31,6 +31,10 @@ export type ColorId = (typeof COLORS)[number]["id"];
 export const SIZES = ["XS", "S", "M", "L", "XL"] as const;
 export type SizeId = (typeof SIZES)[number];
 
+/** Inventory sizes for áo / apparel add-ons (no XS — theo nghiệp vụ kho). */
+export const CLOTHING_SIZES = ["S", "M", "L", "XL"] as const;
+export type ClothingSizeId = (typeof CLOTHING_SIZES)[number];
+
 /** Common charm templates seen on the sheet — staff can also type custom. */
 export const CHARMS = [
   "pink paw","blue paw","green paw","red paw","mint paw","yellow paw","black paw","paw nâu",
@@ -54,6 +58,75 @@ export const COMBO_PRODUCTS = [
   { sku: "COL-XB",  name: "Collar Xanh Biển", category: "Collar" as const, price: 230_000, hue: "from-[#c3d6e8] to-[#7fa9c8]", swatch: "#7fa9c8" },
   { sku: "AO-CB",   name: "Áo chấm bi pet",   category: "Áo"     as const, price: 85_000,  hue: "from-[#efe1c8] to-[#a9824f]", swatch: "#a9824f" },
 ] as const;
+
+/** Kích thước có thể chọn khi thêm collar / áo vào đơn. */
+export function sizesForComboSku(sku: string): readonly string[] {
+  const p = COMBO_PRODUCTS.find((x) => x.sku === sku);
+  if (!p) return CLOTHING_SIZES;
+  return p.category === "Collar" ? SIZES : CLOTHING_SIZES;
+}
+
+// ---------------------------------------------------------------------------
+// Catalog-only: charms & phôi tag (tuỳ biến — không theo dõi tồn kho)
+// ---------------------------------------------------------------------------
+
+export type CharmCatalogItem = {
+  id: string;
+  name: string;
+  hue: string;
+  swatch: string;
+};
+
+export const CHARM_CATALOG: CharmCatalogItem[] = [
+  { id: "CH-PINK-PAW",   name: "Pink Paw",         hue: "from-[#f5cad3] to-[#dc9aa6]", swatch: "#dc9aa6" },
+  { id: "CH-BLUE-PAW",   name: "Blue Paw",         hue: "from-[#c3d6e8] to-[#7fa9c8]", swatch: "#7fa9c8" },
+  { id: "CH-GREEN-PAW",  name: "Mint Paw",         hue: "from-[#cbe2d6] to-[#9ec9b5]", swatch: "#9ec9b5" },
+  { id: "CH-HOTDOG",     name: "Hotdog",           hue: "from-[#f3dcc0] to-[#c79974]", swatch: "#c79974" },
+  { id: "CH-CHEESE",     name: "Cheese",           hue: "from-[#f3e2b2] to-[#cda94d]", swatch: "#cda94d" },
+  { id: "CH-DAU",        name: "Dâu (Strawberry)", hue: "from-[#f4c4bc] to-[#c66a55]", swatch: "#c66a55" },
+  { id: "CH-CAR",        name: "Cà chua (Tomato)", hue: "from-[#f4c0b5] to-[#a04632]", swatch: "#a04632" },
+  { id: "CH-SAKURA",     name: "Sakura",           hue: "from-[#fbe1ea] to-[#e2a4b8]", swatch: "#e2a4b8" },
+];
+
+const TAG_BASE_HUES: readonly string[] = [
+  "from-[#f5cad3] to-[#dc9aa6]",
+  "from-[#c3d6e8] to-[#7fa9c8]",
+  "from-[#cbe2d6] to-[#9ec9b5]",
+  "from-[#f3e2b2] to-[#cda94d]",
+  "from-[#f4c4bc] to-[#c66a55]",
+  "from-[#f3dcc0] to-[#dfa066]",
+  "from-[#e2c3a3] to-[#8b5e3c]",
+  "from-[#d4cfc9] to-[#6b5b52]",
+  "from-[#b8aea7] to-[#6b635e]",
+];
+
+export type TagBaseShowcaseItem = {
+  id: string;
+  name: string;
+  hue: string;
+  swatch: string;
+};
+
+/** Phôi theo bảng màu — size đầy đủ XS–XL, sản xuất theo đơn (không tồn). */
+export const TAG_BASE_SHOWCASE: TagBaseShowcaseItem[] = COLORS.map((c, i) => ({
+  id: `TB-${c.id.replace(/\s+/g, "-")}`,
+  name: `Phôi tag · ${c.label}`,
+  hue: TAG_BASE_HUES[i % TAG_BASE_HUES.length]!,
+  swatch: c.hex,
+}));
+
+/** Mock dùng cho biểu đồ “charm dùng nhiều” — không liên quan tồn kho. */
+export const CHARM_USAGE_STATS: {
+  id: string;
+  name: string;
+  used30d: number;
+  hue: string;
+}[] = CHARM_CATALOG.map((c, i) => ({
+  id: c.id,
+  name: c.name,
+  hue: c.hue,
+  used30d: [64, 42, 38, 24, 22, 18, 12, 14][i] ?? 10,
+}));
 
 // ---------------------------------------------------------------------------
 // Orders
@@ -627,12 +700,12 @@ export const channelMix = [
 ];
 
 // ---------------------------------------------------------------------------
-// Inventory (charms + colours + sizes)
+// Inventory — chỉ collar & áo (charm / phôi tuỳ biến, không tồn kho)
 // ---------------------------------------------------------------------------
 
 export type InventoryItem = {
   id: string;
-  type: "Charm" | "Tag base" | "Collar" | "Áo";
+  type: "Collar" | "Áo";
   name: string;
   variant?: string;
   stock: number;
@@ -642,20 +715,36 @@ export type InventoryItem = {
   swatch: string;
 };
 
-export const inventory: InventoryItem[] = [
-  { id: "CH-PINK-PAW",   type: "Charm",     name: "Pink Paw",        stock: 38,  lowAt: 20, used30d: 64, hue: "from-[#f5cad3] to-[#dc9aa6]", swatch: "#dc9aa6" },
-  { id: "CH-BLUE-PAW",   type: "Charm",     name: "Blue Paw",        stock: 22,  lowAt: 15, used30d: 42, hue: "from-[#c3d6e8] to-[#7fa9c8]", swatch: "#7fa9c8" },
-  { id: "CH-GREEN-PAW",  type: "Charm",     name: "Mint Paw",        stock: 9,   lowAt: 15, used30d: 38, hue: "from-[#cbe2d6] to-[#9ec9b5]", swatch: "#9ec9b5" },
-  { id: "CH-HOTDOG",     type: "Charm",     name: "Hotdog",          stock: 14,  lowAt: 12, used30d: 24, hue: "from-[#f3dcc0] to-[#c79974]", swatch: "#c79974" },
-  { id: "CH-CHEESE",     type: "Charm",     name: "Cheese",          stock: 17,  lowAt: 12, used30d: 22, hue: "from-[#f3e2b2] to-[#cda94d]", swatch: "#cda94d" },
-  { id: "CH-DAU",        type: "Charm",     name: "Dâu (Strawberry)",stock: 6,   lowAt: 10, used30d: 18, hue: "from-[#f4c4bc] to-[#c66a55]", swatch: "#c66a55" },
-  { id: "CH-CAR",        type: "Charm",     name: "Cà chua (Tomato)",stock: 3,   lowAt: 10, used30d: 12, hue: "from-[#f4c0b5] to-[#a04632]", swatch: "#a04632" },
-  { id: "CH-SAKURA",     type: "Charm",     name: "Sakura",          stock: 26,  lowAt: 15, used30d: 14, hue: "from-[#fbe1ea] to-[#e2a4b8]", swatch: "#e2a4b8" },
-  { id: "TB-HG-M",       type: "Tag base",  name: "Tag Hồng",  variant: "M", stock: 42, lowAt: 25, used30d: 36, hue: "from-[#f5cad3] to-[#dc9aa6]", swatch: "#dc9aa6" },
-  { id: "TB-XM-L",       type: "Tag base",  name: "Tag Xanh Mint", variant: "L", stock: 12, lowAt: 18, used30d: 22, hue: "from-[#cbe2d6] to-[#9ec9b5]", swatch: "#9ec9b5" },
-  { id: "TB-VG-S",       type: "Tag base",  name: "Tag Vàng",  variant: "S", stock: 31, lowAt: 20, used30d: 28, hue: "from-[#f3e2b2] to-[#cda94d]", swatch: "#cda94d" },
-  { id: "COL-BE-M",      type: "Collar",    name: "Collar Be", variant: "M", stock: 18, lowAt: 10, used30d: 12, hue: "from-[#f3e1cb] to-[#cca580]", swatch: "#cca580" },
-  { id: "COL-HG-M",      type: "Collar",    name: "Collar Hồng", variant: "M", stock: 9,  lowAt: 10, used30d: 9, hue: "from-[#f5cad3] to-[#dc9aa6]", swatch: "#dc9aa6" },
-  { id: "COL-NU-L",      type: "Collar",    name: "Collar Nâu", variant: "L", stock: 4,  lowAt: 8,  used30d: 11, hue: "from-[#e2c3a3] to-[#8b5e3c]", swatch: "#8b5e3c" },
-  { id: "AO-CB-M",       type: "Áo",        name: "Áo chấm bi", variant: "M", stock: 23, lowAt: 12, used30d: 8,  hue: "from-[#efe1c8] to-[#a9824f]", swatch: "#a9824f" },
-];
+function buildStockedInventory(): InventoryItem[] {
+  const collarRows = COMBO_PRODUCTS.filter((p) => p.category === "Collar").flatMap(
+    (p) =>
+      [...SIZES].map((size, i) => ({
+        id: `${p.sku}-${size}`,
+        type: "Collar" as const,
+        name: p.name,
+        variant: size,
+        stock: 14 + ((i + p.sku.charCodeAt(4)) % 19),
+        lowAt: size === "M" ? 10 : 8,
+        used30d: 7 + ((i * 3 + p.sku.charCodeAt(5)) % 18),
+        hue: p.hue,
+        swatch: p.swatch,
+      }))
+  );
+  const aoRows = COMBO_PRODUCTS.filter((p) => p.category === "Áo").flatMap((p) =>
+    [...CLOTHING_SIZES].map((size, i) => ({
+      id: `${p.sku}-${size}`,
+      type: "Áo" as const,
+      name: p.name,
+      variant: size,
+      stock: 12 + ((i + 5) % 22),
+      lowAt: 10,
+      used30d: 5 + (i % 15),
+      hue: p.hue,
+      swatch: p.swatch,
+    }))
+  );
+  return [...collarRows, ...aoRows];
+}
+
+/** Chỉ collar & áo — charm / phôi tag tuỳ biến, không nhập tồn. */
+export const inventory: InventoryItem[] = buildStockedInventory();

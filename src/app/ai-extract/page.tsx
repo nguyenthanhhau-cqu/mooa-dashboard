@@ -23,7 +23,7 @@ import {
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { ChannelTag, ALL_CHANNELS } from "@/components/ui/ChannelTag";
-import { COLORS, SIZES, CHARMS, COMBO_PRODUCTS, staff, customers } from "@/lib/mock";
+import { COLORS, SIZES, CHARMS, COMBO_PRODUCTS, staff, customers, sizesForComboSku } from "@/lib/mock";
 import {
   type ExtractionResult,
   type ExtractedItem,
@@ -42,6 +42,15 @@ import { formatVND } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 const LS_KEY = "mooa.ai-extract.history.v1";
+
+function sizeTokenFromOtherVariant(v: string | undefined): string {
+  const m = v?.match(/\(([^)]+)\)/);
+  return m?.[1]?.trim() ?? "M";
+}
+
+function otherVariantFromSize(size: string): string {
+  return `(${size})`;
+}
 
 const SAMPLES = [
   "Hậu, Mer, pet tag xanh, paw đỏ, 0466829412, 78 Hùng Vương, Tân Bình, HCM",
@@ -201,10 +210,11 @@ export default function AIExtractPage() {
 
   function addOtherLine() {
     const p = COMBO_PRODUCTS[0];
+    const sz = sizesForComboSku(p.sku)[0] ?? "M";
     const line: OtherOrderLine = {
       sku: p.sku,
       name: p.name,
-      variant: "(M)",
+      variant: otherVariantFromSize(sz),
       price: p.price,
     };
     setResult((r) => ({
@@ -851,12 +861,18 @@ export default function AIExtractPage() {
                                       const sel = COMBO_PRODUCTS.find(
                                         (p) => p.sku === e.target.value
                                       );
-                                      if (sel)
-                                        updateOtherLine(i, {
-                                          sku: sel.sku,
-                                          name: sel.name,
-                                          price: sel.price,
-                                        });
+                                      if (!sel) return;
+                                      const allowed = sizesForComboSku(sel.sku);
+                                      const cur = sizeTokenFromOtherVariant(c.variant);
+                                      const nextSize = allowed.includes(cur)
+                                        ? cur
+                                        : (allowed[0] ?? "M");
+                                      updateOtherLine(i, {
+                                        sku: sel.sku,
+                                        name: sel.name,
+                                        price: sel.price,
+                                        variant: otherVariantFromSize(nextSize),
+                                      });
                                     }}
                                     className={extractMiniInput}
                                   >
@@ -868,17 +884,30 @@ export default function AIExtractPage() {
                                   </select>
                                 </div>
                                 <div className="col-span-6 sm:col-span-3">
-                                  <MiniLab>Variant</MiniLab>
-                                  <input
-                                    value={c.variant}
+                                  <MiniLab>Size</MiniLab>
+                                  <select
+                                    value={(() => {
+                                      const allowed = sizesForComboSku(c.sku);
+                                      const sz = sizeTokenFromOtherVariant(c.variant);
+                                      return allowed.includes(sz)
+                                        ? sz
+                                        : (allowed[0] ?? "M");
+                                    })()}
                                     onChange={(e) =>
                                       updateOtherLine(i, {
-                                        variant: e.target.value,
+                                        variant: otherVariantFromSize(
+                                          e.target.value
+                                        ),
                                       })
                                     }
-                                    placeholder="(M) / (L)"
                                     className={extractMiniInput}
-                                  />
+                                  >
+                                    {sizesForComboSku(c.sku).map((s) => (
+                                      <option key={s} value={s}>
+                                        {s}
+                                      </option>
+                                    ))}
+                                  </select>
                                 </div>
                                 <div className="col-span-6 sm:col-span-3">
                                   <MiniLab>Giá (đ)</MiniLab>

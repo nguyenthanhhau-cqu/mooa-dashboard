@@ -10,6 +10,8 @@ import {
   CHARMS,
   COMBO_PRODUCTS,
   inventory,
+  CHARM_CATALOG,
+  TAG_BASE_SHOWCASE,
   type InventoryItem,
 } from "@/lib/mock";
 import { formatVND } from "@/lib/format";
@@ -27,8 +29,8 @@ function variantsFor(comboSku: string): InventoryItem[] {
 }
 
 export default function ProductsPage() {
-  const charms = inventory.filter((i) => i.type === "Charm");
-  const tagBases = inventory.filter((i) => i.type === "Tag base");
+  const charms = CHARM_CATALOG;
+  const tagBases = TAG_BASE_SHOWCASE;
 
   return (
     <div className="flex flex-col gap-6">
@@ -174,7 +176,7 @@ export default function ProductsPage() {
       <Card>
         <CardHeader
           subtitle="Atelier · Phôi tag"
-          title="Phôi tag (theo màu × size)"
+          title="Phôi tag (màu sắc · size tuỳ đơn)"
           action={<ProductionPill />}
         />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -191,11 +193,9 @@ export default function ProductsPage() {
                 <span className="absolute right-2 top-2 rounded-full bg-white/75 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-bark-800 backdrop-blur">
                   Phôi tag
                 </span>
-                {p.variant && (
-                  <span className="absolute bottom-2 left-2 rounded-md bg-bark-900/65 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-cream-100">
-                    {p.variant}
-                  </span>
-                )}
+                <span className="absolute bottom-2 left-2 rounded-md bg-bark-900/65 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-cream-100">
+                  XS – XL
+                </span>
               </div>
               <div className="p-3">
                 <div className="font-display text-[14px] font-semibold leading-tight tracking-tight text-bark-900">
@@ -288,7 +288,7 @@ export default function ProductsPage() {
                     >
                       {variants.length === 0
                         ? "Chưa nhập kho"
-                        : `${totalStock} chiếc · ${variants.length} size`}
+                        : `${totalStock} chiếc · ${variants.length} phiên bản size`}
                     </span>
                   </div>
 
@@ -344,7 +344,7 @@ function StockedPill() {
   return (
     <span
       className="hidden items-center gap-1.5 rounded-full bg-cream-200/80 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-bark-700 md:inline-flex"
-      title="Sản phẩm vật lý — cần theo dõi tồn kho theo size."
+      title="Tồn kho collar = mỗi màu × XS–XL; áo = S–XL."
     >
       <Boxes className="h-3 w-3" /> Có tồn kho
     </span>

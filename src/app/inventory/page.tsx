@@ -15,7 +15,7 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import { inventory } from "@/lib/mock";
 import { cn } from "@/lib/cn";
 
-const TYPES = ["Tất cả", "Charm", "Tag base", "Collar", "Áo"] as const;
+const TYPES = ["Tất cả", "Collar", "Áo"] as const;
 type TypeFilter = (typeof TYPES)[number];
 
 function stockTone(stock: number, lowAt: number) {
@@ -48,7 +48,7 @@ export default function InventoryPage() {
       <PageHeader
         eyebrow="Atelier · Tồn kho"
         title="Tồn kho"
-        subtitle="Charm, tag base, collar và áo — luôn biết khi nào cần nhập thêm."
+        subtitle="Collar (màu × size) và áo (S–XL) — luôn biết khi nào cần nhập thêm."
         actions={
           <>
             <button className="hidden items-center gap-2 rounded-2xl border border-bark-700/15 bg-white/65 px-4 py-2.5 text-[13px] font-medium text-bark-800 backdrop-blur transition hover:bg-white md:inline-flex">

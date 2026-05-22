@@ -12,7 +12,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
-import { COLORS, SIZES, CHARMS, COMBO_PRODUCTS, staff, customers } from "@/lib/mock";
+import { COLORS, SIZES, CHARMS, COMBO_PRODUCTS, staff, customers, sizesForComboSku } from "@/lib/mock";
 import { ALL_CHANNELS, type ChannelId } from "@/components/ui/ChannelTag";
 import { ALL_STATUSES, type OrderStatus } from "@/components/ui/StatusTag";
 import { formatVND } from "@/lib/format";
@@ -30,7 +30,8 @@ type DraftItem = {
 type DraftCombo = {
   sku: string;
   name: string;
-  variant: string;
+  /** Size kho: collar = XS–XL, áo = S–XL */
+  size: string;
   price: string;
 };
 
@@ -411,7 +412,19 @@ export function CreateOrderDrawer({
                     <button
                       type="button"
                       onClick={() =>
-                        setCombos((a) => [...a, { sku: COMBO_PRODUCTS[0].sku, name: COMBO_PRODUCTS[0].name, variant: "(M)", price: String(COMBO_PRODUCTS[0].price) }])
+                        setCombos((a) => {
+                          const p = COMBO_PRODUCTS[0];
+                          const sz = sizesForComboSku(p.sku)[0] ?? "M";
+                          return [
+                            ...a,
+                            {
+                              sku: p.sku,
+                              name: p.name,
+                              size: sz,
+                              price: String(p.price),
+                            },
+                          ];
+                        })
                       }
                       className="inline-flex items-center gap-1.5 rounded-xl border border-bark-700/15 bg-white/65 px-3 py-1.5 text-[12px] font-medium text-bark-800 hover:bg-white"
                     >
@@ -434,7 +447,17 @@ export function CreateOrderDrawer({
                                 value={c.sku}
                                 onChange={(e) => {
                                   const sel = COMBO_PRODUCTS.find((p) => p.sku === e.target.value);
-                                  if (sel) updateCombo(i, { sku: sel.sku, name: sel.name, price: String(sel.price) });
+                                  if (!sel) return;
+                                  const allowed = sizesForComboSku(sel.sku);
+                                  const nextSize = allowed.includes(c.size)
+                                    ? c.size
+                                    : (allowed[0] ?? "M");
+                                  updateCombo(i, {
+                                    sku: sel.sku,
+                                    name: sel.name,
+                                    price: String(sel.price),
+                                    size: nextSize,
+                                  });
                                 }}
                                 className={miniInput}
                               >
@@ -444,13 +467,16 @@ export function CreateOrderDrawer({
                               </select>
                             </div>
                             <div className="col-span-6 sm:col-span-3">
-                              <MiniLabel>Variant</MiniLabel>
-                              <input
-                                value={c.variant}
-                                onChange={(e) => updateCombo(i, { variant: e.target.value })}
-                                placeholder="(M) / (L)"
+                              <MiniLabel>Size</MiniLabel>
+                              <select
+                                value={c.size}
+                                onChange={(e) => updateCombo(i, { size: e.target.value })}
                                 className={miniInput}
-                              />
+                              >
+                                {sizesForComboSku(c.sku).map((s) => (
+                                  <option key={s} value={s}>{s}</option>
+                                ))}
+                              </select>
                             </div>
                             <div className="col-span-6 sm:col-span-3">
                               <MiniLabel>Giá (đ)</MiniLabel>
